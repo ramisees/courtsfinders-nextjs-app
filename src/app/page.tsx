@@ -6,13 +6,14 @@ import Link from 'next/link';
 import SearchResults from '@/components/SearchResults';
 import FindNearMe from '@/components/FindNearMe';
 import AIRecommendations from '@/components/AIRecommendations';
+import AdUnit from '@/components/AdUnit';
 import dynamic from 'next/dynamic';
 import { Court } from '@/types/court';
 import { UserLocation } from '@/lib/geolocation';
 
 // Dynamically import ProductChatbot with no SSR
-const ProductChatbot = dynamic(() => import('@/components/ProductChatbot'), { 
-  ssr: false 
+const ProductChatbot = dynamic(() => import('@/components/ProductChatbot'), {
+  ssr: false
 });
 
 export default function Home() {
@@ -211,6 +212,12 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Ad Unit - Top of Results */}
+      <AdUnit
+        adSlot="1234567890"
+        className="max-w-7xl mx-auto px-4 py-8"
+      />
 
       {/* Search Results Section */}
       {hasSearched && (
