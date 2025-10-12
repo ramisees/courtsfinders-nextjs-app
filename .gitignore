@@ -38,5 +38,8 @@ next-env.d.ts
 .vscode/settings.json
 .idea/
 
+# Claude
+.claude/
+
 # OS
 Thumbs.db

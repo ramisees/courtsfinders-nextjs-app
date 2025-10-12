@@ -137,10 +137,8 @@ export default function FindNearMe({
       </div>
 
       <div className="space-y-4">
-
-
         <div>
-          <label className="block text-sm font-medium text-white mb-2">
+          <label className="block text-sm font-medium text-gray-900 mb-2">
             Search Radius
           </label>
           <div className="flex flex-wrap gap-2">

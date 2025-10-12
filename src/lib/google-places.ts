@@ -46,6 +46,13 @@ export const SPORT_PLACE_TYPES = {
     'gym',
     'country_club'
   ],
+  gym: [
+    'gym',
+    'fitness_center',
+    'health',
+    'sports_club',
+    'recreation_center'
+  ],
   'multi-sport': [
     'sports_complex',
     'recreation_center',
@@ -73,8 +80,9 @@ export const SPORT_KEYWORDS = {
   pickleball: ['pickleball', 'paddle', 'court'],
   volleyball: ['volleyball', 'court', 'net', 'beach', 'sand'],
   racquetball: ['racquetball', 'racquet', 'squash', 'court'],
+  gym: ['gym', 'fitness', 'workout', 'training', 'weightlifting', 'cardio', 'health club'],
   'multi-sport': ['sports', 'athletic', 'recreation'],
-  all: ['tennis', 'basketball', 'pickleball', 'volleyball', 'racquetball', 'sports', 'court', 'recreation']
+  all: ['tennis', 'basketball', 'pickleball', 'volleyball', 'racquetball', 'gym', 'fitness', 'sports', 'court', 'recreation']
 } as const
 
 export interface GooglePlace {

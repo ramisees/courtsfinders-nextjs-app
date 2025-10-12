@@ -23,6 +23,9 @@ export default function Home() {
   const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
   const [searchRadius, setSearchRadius] = useState<number | null>(null);
   const [locationSearchCourts, setLocationSearchCourts] = useState<Court[] | undefined>(undefined);
+  const [showNewsletterModal, setShowNewsletterModal] = useState(false);
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -60,7 +63,7 @@ export default function Home() {
     setHasSearched(true);
     setIsLocationSearch(false);
     setLocationSearchCourts(undefined);
-    
+
     // Scroll to search results
     setTimeout(() => {
       const resultsSection = document.getElementById('search-results');
@@ -68,6 +71,38 @@ export default function Home() {
         resultsSection.scrollIntoView({ behavior: 'smooth' });
       }
     }, 100);
+  };
+
+  const handleNewsletterSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newsletterEmail.trim() || !newsletterEmail.includes('@')) {
+      alert('Please enter a valid email address');
+      return;
+    }
+
+    setNewsletterStatus('loading');
+
+    try {
+      const response = await fetch('/api/newsletter/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: newsletterEmail })
+      });
+
+      if (response.ok) {
+        setNewsletterStatus('success');
+        setNewsletterEmail('');
+        setTimeout(() => {
+          setShowNewsletterModal(false);
+          setNewsletterStatus('idle');
+        }, 2000);
+      } else {
+        setNewsletterStatus('error');
+      }
+    } catch (error) {
+      console.error('Newsletter signup error:', error);
+      setNewsletterStatus('error');
+    }
   };
 
   return (
@@ -86,7 +121,7 @@ export default function Home() {
                 style={{ height: '192px', width: 'auto' }}
               />
             </div>
-            <nav className="hidden md:flex space-x-8">
+            <nav className="hidden md:flex space-x-8 items-center">
               <Link href="/" className="text-white hover:text-yellow-400 transition-colors font-medium">
                 Home
               </Link>
@@ -96,9 +131,12 @@ export default function Home() {
               <Link href="/about" className="text-white hover:text-yellow-400 transition-colors font-medium">
                 How It Works
               </Link>
-              <Link href="/login" className="text-white hover:text-yellow-400 transition-colors font-medium">
-                Sign In
-              </Link>
+              <button
+                onClick={() => setShowNewsletterModal(true)}
+                className="bg-yellow-400 text-black px-6 py-2 rounded-lg font-bold hover:bg-yellow-300 transition-colors"
+              >
+                📧 Get Court Alerts
+              </button>
             </nav>
             <div className="md:hidden">
               <button className="text-white">
@@ -121,47 +159,47 @@ export default function Home() {
             Find tennis, basketball, pickleball, volleyball, racquetball, and multi-sport facilities with AI-powered recommendations
           </p>
           
-          {/* Search Box */}
-          <div id="search" className="bg-white/10 backdrop-blur-sm p-6 rounded-lg max-w-4xl mx-auto">
-            <form onSubmit={handleSearch} className="flex flex-col md:flex-row gap-4 mb-4">
+          {/* Search Box Container */}
+          <div id="search" className="max-w-4xl mx-auto">
+            <form onSubmit={handleSearch} className="bg-white/10 backdrop-blur-sm p-6 rounded-lg mb-6">
               <input
                 type="text"
-                placeholder="Enter your location"
+                placeholder="Enter city, zip code, or address"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="flex-1 px-4 py-3 bg-white border border-gray-300 rounded text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-400 text-base"
-                required
+                className="w-full px-4 py-3 bg-white border border-gray-300 rounded text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-400 text-base mb-4"
               />
-              <select 
-                value={selectedSport}
-                onChange={(e) => setSelectedSport(e.target.value)}
-                className="px-4 py-3 bg-white border border-gray-300 rounded text-gray-900 focus:outline-none focus:ring-2 focus:ring-yellow-400 text-base"
-              >
-                <option value="">All Sports</option>
-                <option value="tennis">Tennis</option>
-                <option value="basketball">Basketball</option>
-                <option value="pickleball">Pickleball</option>
-                <option value="volleyball">Volleyball</option>
-                <option value="racquetball">Racquetball</option>
-                <option value="multi">Multi-Sport</option>
-              </select>
-              <button
-                type="submit"
-                className="px-8 py-3 bg-yellow-400 text-black rounded hover:bg-yellow-300 transition-colors font-bold text-base whitespace-nowrap"
-              >
-                Find Courts
-              </button>
+              <div className="flex flex-col sm:flex-row gap-4">
+                <select
+                  value={selectedSport}
+                  onChange={(e) => setSelectedSport(e.target.value)}
+                  className="flex-1 px-4 py-3 bg-white border border-gray-300 rounded text-gray-900 focus:outline-none focus:ring-2 focus:ring-yellow-400 text-base"
+                >
+                  <option value="">All Sports</option>
+                  <option value="tennis">Tennis</option>
+                  <option value="basketball">Basketball</option>
+                  <option value="pickleball">Pickleball</option>
+                  <option value="volleyball">Volleyball</option>
+                  <option value="racquetball">Racquetball</option>
+                  <option value="gym">Gym / Fitness Center</option>
+                  <option value="multi">Multi-Sport</option>
+                </select>
+                <button
+                  type="submit"
+                  className="px-8 py-3 bg-yellow-400 text-black rounded hover:bg-yellow-300 transition-colors font-bold text-base whitespace-nowrap"
+                >
+                  Find Courts
+                </button>
+              </div>
             </form>
-            
+
             {/* Find Near Me Section */}
-            <div className="border-t border-white/20 pt-4">
-              <FindNearMe
-                onLocationSearch={handleLocationSearch}
-                onError={handleLocationError}
-                selectedSport={selectedSport}
-                className="flex flex-col md:flex-row items-center gap-4"
-              />
-            </div>
+            <FindNearMe
+              onLocationSearch={handleLocationSearch}
+              onError={handleLocationError}
+              selectedSport={selectedSport}
+              className="mb-6"
+            />
 
             {/* AI Recommendations Section */}
             <AIRecommendations
@@ -363,7 +401,7 @@ export default function Home() {
       </footer>
 
       {/* Product Chatbot - Floating */}
-      <ProductChatbot 
+      <ProductChatbot
         currentCourtSearch={{
           searchQuery,
           selectedSport,
@@ -371,6 +409,69 @@ export default function Home() {
           location: userLocation ? { lat: userLocation.latitude, lng: userLocation.longitude } : null
         }}
       />
+
+      {/* Newsletter Signup Modal */}
+      {showNewsletterModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg max-w-md w-full p-8 relative">
+            <button
+              onClick={() => setShowNewsletterModal(false)}
+              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+            >
+              ✕
+            </button>
+
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">
+              Get Court Alerts 📧
+            </h2>
+            <p className="text-gray-600 mb-6">
+              Subscribe to receive weekly updates on the best courts near you, exclusive deals on sports equipment, and special offers!
+            </p>
+
+            {newsletterStatus === 'success' ? (
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
+                <p className="text-green-800 font-semibold">✅ Success!</p>
+                <p className="text-green-600 text-sm mt-1">You're subscribed to Court Alerts</p>
+              </div>
+            ) : (
+              <form onSubmit={handleNewsletterSignup} className="space-y-4">
+                <div>
+                  <label htmlFor="newsletter-email" className="block text-sm font-medium text-gray-700 mb-2">
+                    Email Address
+                  </label>
+                  <input
+                    id="newsletter-email"
+                    type="email"
+                    value={newsletterEmail}
+                    onChange={(e) => setNewsletterEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:border-transparent"
+                    required
+                  />
+                </div>
+
+                {newsletterStatus === 'error' && (
+                  <p className="text-red-600 text-sm">
+                    Something went wrong. Please try again.
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={newsletterStatus === 'loading'}
+                  className="w-full bg-yellow-400 text-black font-bold py-3 rounded-lg hover:bg-yellow-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {newsletterStatus === 'loading' ? 'Subscribing...' : 'Subscribe Now'}
+                </button>
+
+                <p className="text-xs text-gray-500 text-center">
+                  We respect your privacy. Unsubscribe anytime.
+                </p>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
